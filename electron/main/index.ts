@@ -43,6 +43,8 @@ if (IS_LAB) {
   import_electron15.app.setName("TypingWale Lab");
   import_electron15.app.setPath("userData", (0, import_path2.join)(import_electron15.app.getPath("appData"), "TypingWale Lab"));
 }
+// Windows taskbar grouping / icon identity for the branded build.
+import_electron15.app.setAppUserModelId("com.typingkarle.desktop");
 import_electron_log16.default.transports.file.level = "info";
 import_electron_log16.default.transports.console.level = import_electron15.app.isPackaged ? "error" : "debug";
 var store = new ElectronStore({
@@ -107,6 +109,7 @@ function createWindow() {
     minHeight,
     useContentSize: true,
     backgroundColor: "#F8F9FA",
+    icon: (0, import_path2.join)(import_electron15.app.getAppPath(), "build", "icon.ico"),
     show: false,
     // shown straight after creation, maximized -- see below
     webPreferences: {
