@@ -1,151 +1,96 @@
-# TypingKarle — reconstructed source (v1.9.43)
+# TypingKarle
 
-Ye project `D:\ALMS\3\TypingWale-source` ke **build artifacts** (compiled app) se reconstruct kiya gaya hai,
-phir **TypingKarle** naam aur naye logo ke saath rebrand kiya gaya hai.
-Koi original repo, git history, ya sourcemaps available nahi the — isliye jo machine code ke andar tha,
-usi ko wapas source shape me laaya gaya hai.
+**Hindi · English · Marathi typing practice — lessons, tests, exam mode and typing games.**
 
-Live: **https://typingkarle.netlify.app**
+<p>
+  <a href="https://sonunsuu-coder.github.io/TypingKarle/"><img alt="Live demo" src="https://img.shields.io/badge/live-demo-2ea44f?style=for-the-badge"></a>
+  <a href="https://typingkarle.netlify.app"><img alt="Netlify mirror" src="https://img.shields.io/badge/mirror-netlify-00C7B7?style=for-the-badge"></a>
+  <img alt="Electron" src="https://img.shields.io/badge/desktop-Electron-47848F?style=for-the-badge">
+  <img alt="React" src="https://img.shields.io/badge/UI-React%20%2B%20Vite-61DAFB?style=for-the-badge">
+</p>
 
-## Kya kitna "exact" hai
+> **Live:** https://sonunsuu-coder.github.io/TypingKarle/ · **Desktop build** included (`electron/`)
 
-| Layer | Status | Detail |
-|---|---|---|
-| `electron/**` (main + preload) | **~95% exact** | Bundle non-minified esbuild output tha — comments, string literals aur statements verbatim hain. Sirf TS type annotations gaye (build ke waqt erase hue). |
-| Renderer logic (`src/assets/*.js`) | **exact semantics, minified names** | Vite ne minify kiya tha aur sourcemaps nahi hain — original `.tsx` names/types wapas nahi aa sakte. Variable names mangled hain (`e`, `t`, `n`, `s`...). |
-| Data (`passages_*`, `courtPassages`, `hand-model.glb`, fonts) | **100% exact** | As-is copy. |
-| CSS (`src/assets/*.css`) | exact (beautified) | Same rules, sirf formatting badli. |
-| `package.json` / `vite.config.mjs` / `tsconfig.json` | **inferred** | Build output aur imports dekh kar reconstruct kiye. |
+---
 
-## Structure
+## Screenshots
 
-```
-electron/
-  main/               53 files — wahi module tree jo bundle ke andar tha
-    efficiency/       scoring engine, Word/Excel checkers, question sets
-  preload/index.ts
-  shared/constants.ts IPC channels, window config
-src/
-  index.html          entry (dev unlock + games scripts)
-  assets/             108 beautified JS chunks + 4 CSS + images
-  public/             fonts, sounds, css/, games/  (static, dist me copy hote hain)
-scripts/build-electron.mjs
-vite.config.mjs
-dist/                 rebuilt renderer (Vite output)
-dist-electron/        rebuilt main.js + preload.js (esbuild output)
-dist.shipped/         reference ke liye original built renderer
-```
+| Dashboard | Typing Games |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Games](docs/screenshots/games-menu.png) |
 
-## Build & run
+| Hindi game with Remington GAIL | Exam Mode |
+|---|---|
+| ![Hindi game](docs/screenshots/games-hindi.png) | ![Exam mode](docs/screenshots/exam-mode.png) |
+
+## Features
+
+- **Lessons** — English (QWERTY), Hindi and Marathi with Remington GAIL / Remington CBI / InScript / Kruti Dev layouts.
+- **Test Mode** — timed passages, live WPM, accuracy, error count, submit and result sheet.
+- **Exam Mode** — CPCT-style exam flow with passage picker, timer, stats bar and submit.
+- **Special Practice** — 29 English + 17 Hindi + 16 numeric exercises (row drills → paragraphs).
+- **Typing Games** — Word Rain, 60s Sprint and Key Blaster, playable in **English or Hindi** with real keyboard layouts:
+  - Remington GAIL, InScript and Kruti Dev 010 key maps (`src/public/games/layouts.js`)
+  - live Devanagari buffer, backspace, auto-match, pre-base `ि` normalisation
+- **Feedback dialog** with support contact + screenshot attachment.
+- **Web + Desktop** from one codebase — the same renderer runs in the browser (via a small `electronAPI` shim) and inside Electron.
+
+## Quick start
+
+**Web (static)**
 
 ```powershell
 npm install
-npm run build      # electron (esbuild) + renderer (vite)
-npm start          # ya: electron .
+npm run build          # dist/ -> upload anywhere (Netlify, GitHub Pages, nginx)
+npm run dev:renderer   # local dev server
 ```
 
-Agar `electron` binary download nahi chahiye (already extracted runtime use karna ho):
+**Desktop (Electron)**
 
 ```powershell
-$env:ELECTRON_SKIP_BINARY_DOWNLOAD="1"; npm install
-Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue   # warna Electron Node ban jata hai
-& "D:\ALMS\3\.electron-41\electron.exe" "D:\ALMS\3\TypingWale-recovered" "--user-data-dir=D:\ALMS\3\.run-data-recovered"
+npm install
+npm run build          # renderer + electron bundle
+npm start              # or: electron .
 ```
 
-> `ELECTRON_RUN_AS_NODE=1` set hone par Electron app ki jagah Node script ki tarah chalta hai aur
-> `Cannot find module 'electron'` deta hai — launch se pehle us env var ko hataayein.
+Build output:
 
-## Typing Games
-
-Dashboard ke "More Features" me **Typing Games** card ab live hai (pehle "Coming Soon" tha).
-Click karne par full-screen overlay khulta hai jisme teen games hain:
-
-| Game | Kaise khelta hai |
+| Path | What |
 |---|---|
-| **Word Rain** | Words upar se girte hain; type karke todna hai. 3 lives, har 6 words par level (speed) badhta hai. |
-| **60s Sprint** | 60 second me jitne words ho sake. Live WPM + accuracy, best score yaad rehta hai. |
-| **Key Blaster** | Single letters girti hain; sahi key dabao to blast. 3 lives, speed ramps up. |
+| `dist/` | renderer (Vite) |
+| `dist-electron/main.js`, `preload.js` | Electron main + preload (esbuild) |
+| `docs/` | deployed web build (GitHub Pages source) |
 
-English / हिंदी toggle dono ke alag word pools deta hai. Best scores `localStorage`
-(`tkg-best-rain` / `tkg-best-sprint` / `tkg-best-keys`) me save hote hain.
+> On Windows, if `ELECTRON_RUN_AS_NODE=1` is set in the environment, Electron runs as plain Node and
+> fails with `Cannot find module 'electron'`. Clear it before launching.
 
-**Hindi typing (keyboard layouts).** Hindi mode me teen physical layouts ka choice hai —
-**Remington GAIL**, **InScript**, **Kruti Dev** — jo `src/public/games/layouts.js` me define hain
-(standard exam layouts se liye gaye mapping tables). Aap English keyboard se type karte hain,
-game key ko Devanagari me convert karke word se match karta hai. Backspace se ek akshar delete,
-Space/Enter se submit. Legacy layouts me `ि` consonant se pehle type hota hai — matching ke waqt
-usko normalise kiya jata hai, aur word pool har layout ke liye filter hota hai (jo akshar us layout
-me maujood nahi, wo word us layout me nahi aata).
+## Project structure
 
-Files:
-- `src/public/games/games.js` — games engine + overlay (dependency-free)
-- `src/public/games/layouts.js` — Hindi layout key→char tables (edit/expand yahan)
-- `src/public/games/games.css` — overlay styling
-- `src/index.html` — `<link>` + `<script defer>` includes
-- `src/assets/index-*.js` — dashboard card ka `onClick` (More Features section)
-
-Naya game add karna ho: `games.js` me `WORDS` pool extend karein ya `startX()` function jaisa naya
-engine likh kar `menu()` ke `card()` list me add kar dein — baaki shell wahi rahega.
-
-## Web deployment (Netlify)
-
-```powershell
-cd D:\ALMS\3\TypingWale-recovered
-npm run build
-# dist/ ko web export folder me sync karein, electron-shim.js inject karke
-netlify deploy --prod --dir "D:\ALMS\3\TypingKarle-web" --site c703d718-b08c-4258-bdcb-eb6cda0bebe0
+```
+electron/
+  main/            53 modules — window, IPC, licence, updates, exam timing,
+                   efficiency engine (Word/Excel scoring), question sets
+  preload/         contextBridge API surface
+  shared/          IPC channel names + window config
+src/
+  index.html       renderer entry
+  assets/          app modules (React, routes, lessons, passages)
+  public/          css/, fonts/, sounds/, games/
+scripts/           esbuild bundle script
+docs/              built site for GitHub Pages (+ screenshots, recovery notes)
 ```
 
-Web build me `electron-shim.js` `window.electronAPI` ko no-op banata hai (browser me preload nahi hota).
-Jo cheezein browser me kaam nahi karti: licence activation, Word/Excel Efficiency (koffi/COM), auto-update,
-deep links, native file dialogs.
+## How this codebase was made
 
-## Verification jo is build par ki gayi
+The original TypeScript sources were not available — only the shipped build. The `electron/` tree was
+recovered module-by-module from the esbuild bundle (non-minified, so comments and strings survived),
+and the renderer was beautified from the Vite chunks. Details, fidelity matrix and the recovery
+scripts: **[docs/RECOVERY.md](docs/RECOVERY.md)**.
 
-- `npm run build` clean pass: `dist-electron/main.js` ~2.3 MB, `preload.js` ~17 KB.
-- App startup log original ke barabar: `App ready, version: 1.9.43` → `IPC handlers registered` → `Window shown (maximized)` → `Loaded from dist/index.html`.
-- Dashboard, `#/exams`, `#/efficiency` routes render, console me koi error nahi.
-- Typing Games: teeno games CDP se play-test kiye (score badha, words clear hue, Hindi pool chala), koi JS error nahi.
-- Live Netlify deploy par bhi wahi check pass.
+## Support
 
-## Recovery method (reproducible)
+**7033822233** — call or WhatsApp (also shown inside the app's Send Feedback dialog).
 
-1. `dist-electron/main.js` ko `// <path>` markers par split kiya (esbuild har module se pehle ye comment chhodta hai) — 422 segments, 61 app modules, byte-lossless verify hua.
-2. Duplicate segments (esbuild ke hoisted `require()` preambles) ko module order me merge kiya.
-3. `require()` aliases ko ESM `import` me badla; `__toESM(...)`/`__export(...)` barrels ko saaf kiya.
-4. Cross-module symbols (687 top-level declarations) ka ownership map bana kar `import`/`export` lines generate ki.
-5. `preload.js` par bhi wahi process.
-6. Renderer chunks ko `js-beautify` se readable banaya, `fonts/` + `sounds/` ko `public/` me rakha, aur Vite se dobara build karke verify kiya.
+---
 
-Recovery scripts `C:\Users\JS\Documents\deepseek-harness\default-workspace\recover\` me hain
-(`analyze.mjs`, `emit.mjs`, `renderer.mjs`, `rebrand.mjs`) — dobara chalane par ye project regenerate ho jata hai.
-
-## Stylesheets
-
-Original build per-route CSS ko Vite ke preload map se lazy load karta tha; rebuild ke baad wo
-hashes match nahi karte, isliye exam/practice jaise flow pages bina style ke render ho rahe the.
-Ab chaaron shipped stylesheet (`index`, `flow-logo`, `ExcelSimulator`, `PaperRunner`)
-`src/public/css/` se globally link hain — class overlap na hone ke barabar hai (7/0/1 selectors).
-
-## Local dev unlock (modes / passages / lessons)
-
-Normal build me features licence ke peeche locked hote hain (`xM()` entitlement hook in
-`src/assets/index-*.js`). Is local copy me ek explicit dev override laga hai:
-
-```html
-<!-- src/index.html -->
-<script>window.__TW_DEV_UNLOCK__ = true;</script>
-```
-
-Hook usi flag ko padhta hai aur `canAccessPractice` / `canAccessTest` / `canAccessExam` /
-`canAccessParagraph` / `canAccessLesson` plus `unlocked` (isPro) ko kholta hai.
-Band karna ho to bas ye ek line delete karke `npm run build` chala dein.
-
-> Public deployment par ise hata dein, warna sabko Pro content free milega.
-
-## Known gaps
-
-- Original `.tsx` / TS types / interfaces recover nahi ho sakte (build me erase ho gaye, sourcemaps nahi the).
-- Renderer ke comments aur original file names minification me ud gaye.
-- `electron-builder` packaging config original me tha ya nahi, pata nahi chala — installer ke liye alag config likhni padegi.
-- App `unlicensed` mode me chalta hai (licence server se status aata hai).
+<sub>TypingKarle is an independent practice tool. Exam names are used descriptively; always check the current official notice.</sub>
