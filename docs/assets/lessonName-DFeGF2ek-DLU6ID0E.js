@@ -1,0 +1,1 @@
+function r(e){return e.label??String(e.id)}function t(e,n="lesson"){return`${n==="exercise"?"Exercise":"Lesson"} ${r(e)}`}function i(e){return new Set(e.map(n=>r(n).replace(/[a-z]$/,""))).size}export{r,t as s,i as t};

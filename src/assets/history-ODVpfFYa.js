@@ -1,0 +1,10 @@
+async function u(e, t) { try { const { data: a } = await e.auth.getSession(); if (!a.session) return "signed-out"; const { error: s } = await e.from("efficiency_attempts").insert({ test_id: t.testId, app: t.app, engine: t.engine, mode: t.mode ?? null, total: Math.max(0, Math.min(t.total, t.maxTotal)), max_total: t.maxTotal, duration_sec: t.durationSec == null ? null : Math.max(0, Math.min(7200, Math.round(t.durationSec))), questions: t.questions ?? null }); return s ? "failed" : "saved" } catch { return "failed" } } async function c(e) { const t = new Map; try { const { data: a } = await e.auth.getSession(); if (!a.session) return t; const { data: s, error: o } = await e.from("efficiency_attempts").select("test_id, total, max_total, created_at").order("created_at", { ascending: !1 }).limit(1e3); if (o || !Array.isArray(s)) return t; for (const n of s) { const r = Number(n.total),
+        i = t.get(n.test_id);
+      i ? (i.best = Math.max(i.best, r), i.count++) : t.set(n.test_id, { last: r, best: r, max: Number(n.max_total), count: 1, lastAt: n.created_at }) } } catch {} return t }
+
+function d(e, t = "en") { const a = s => Number.isInteger(s) ? String(s) : s.toFixed(1); return t === "hi" ? `पिछला ${a(e.last)}/${a(e.max)} · सबसे अच्छा ${a(e.best)}/${a(e.max)} · ${e.count} बार` : `Last ${a(e.last)}/${a(e.max)} · Best ${a(e.best)}/${a(e.max)} · ${e.count} ${e.count===1?"try":"tries"}` }
+
+function m(e, t = "en") { return e === "saved" ? t === "hi" ? "स्कोर आपकी history में सेव हो गया।" : "Score saved to your history." : e === "signed-out" ? t === "hi" ? "स्कोर सेव करने के लिए sign in करें।" : "Sign in to keep your scores." : t === "hi" ? "यह स्कोर अभी सेव नहीं हो सका।" : "This score could not be saved just now." }
+
+function l(e, t, a, s, o) { return { testId: e.id, app: e.app, engine: a, mode: s, total: t.earned, maxTotal: t.total, durationSec: o, questions: t.questions.map(n => ({ id: n.id, marks: n.marks, awarded: n.earned })) } }
+export { m as a, d as h, c as l, l as r, u as s };

@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output (rebuilt by `npm run build`)
+dist/
+dist-electron/
+dist.shipped/
+
+# local run data / logs
+.run-data*/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

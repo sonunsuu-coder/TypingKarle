@@ -1,0 +1,41 @@
+﻿<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./assets/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="TypingKarle - Master Hindi typing with interactive lessons" />
+    <title>TypingKarle</title>
+    <!-- LOCAL DEV ONLY: opens Key Practice / Test Mode / Exam Mode without a
+         licence. Delete this one line (and rebuild) to restore normal gating. -->
+    <script>window.__TW_DEV_UNLOCK__ = true;</script>
+    <link rel="modulepreload" crossorigin href="./assets/typing-engine-DEiMlmIA-K0ZklWIP.js">
+    <!-- All four shipped stylesheets are linked globally. The original build
+         loaded the last three lazily per route through Vite's preload map,
+         which no longer matches after a rebuild; class overlap is negligible
+         (7/0/1 selectors), so loading them up front is safe. -->
+    <link rel="stylesheet" href="./css/index-D_z71gS3.css">
+    <link rel="stylesheet" href="./css/flow-logo-B6LHg-h3.css">
+    <link rel="stylesheet" href="./css/ExcelSimulator-DgowowY5.css">
+    <link rel="stylesheet" href="./css/PaperRunner-1h2hdlPB.css">
+    <!-- Typing Games overlay (Word Rain / 60s Sprint / Key Blaster) -->
+    <link rel="stylesheet" href="./games/games.css">
+    <script src="./electron-shim.js"></script><script src="./games/layouts.js" defer></script>
+    <script src="./games/games.js" defer></script>
+    <script type="module" crossorigin src="./assets/index-DFa2xwpN.js"></script>
+  </head>
+  <body>
+    <!--
+      Painted before the app's JavaScript has even been read. The window is shown on its first
+      paint (ready-to-show), which used to wait for the whole 4 MB bundle to compile and React
+      to render -- ~1.6 s of nothing on a fast PC, far longer on a lab PC. React replaces this
+      the moment it renders. Same background as the BrowserWindow, so there is no flash.
+    -->
+    <div id="root"><div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F8F9FA;font-family:'Segoe UI',system-ui,sans-serif">
+      <div style="font-size:26px;font-weight:700;color:#1a56db;letter-spacing:.2px">TypingKarle</div>
+      <div class="tw-boot-spin" style="width:22px;height:22px;border:3px solid #dbe4fb;border-top-color:#1a56db;border-radius:50%"></div>
+      <style>.tw-boot-spin{animation:tw-boot 0.8s linear infinite}@keyframes tw-boot{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.tw-boot-spin{animation:none}}</style>
+    </div></div>
+  </body>
+</html>
+
